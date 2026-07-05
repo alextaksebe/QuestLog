@@ -1,0 +1,178 @@
+@font-face {
+    font-family: '8bitoperator';
+    src: url('./fonts/8bitoperatorRegular.woff2') format('woff2'),
+        url('./fonts/8bitoperatorRegular.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+body,
+input,
+button,
+select,
+textarea {
+    font-family: '8bitoperator', normal;
+}
+
+.dashboard{
+    display: flex;
+    border: 3px solid rgba(0, 0, 0, 0.84);
+    margin: 5px;
+    padding: 10px;
+}
+
+.users_info{
+    flex: 0.15;
+    padding: 13px;
+}
+
+img{
+    float: right;
+    width: 50px;
+    height: auto;
+    margin: 15px;
+}
+
+progress {
+    width: 200px;
+    height: 30px;
+    border: 3px solid black;
+    background: white;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+progress::-webkit-progress-bar {
+    background: white;
+}
+
+progress::-webkit-progress-value {
+    background: #66e170;
+}
+
+.add_new_category,
+.quick_stats,
+.your_stats{
+    background: #fcf3c6;
+    margin-bottom: 7px;
+    padding: 8px 16px;
+    border: 3px solid black;
+    transition: 0.15s;
+    box-shadow: 3px 3px 0 black;
+}
+
+.quick_stats{
+    background: #cff5d5;
+}
+
+.add_new_category{
+    background: #efc5a5;
+}
+
+.add_new_category input,
+.add_new_category select{
+    margin-bottom: 7px;
+}
+
+.add_new_category button{
+    background: #ffb77e;
+}
+
+.quest_list {
+    flex: 1;
+}
+
+.add_new_quest {
+    background: #f7f7f7;
+    padding: 20px;
+    margin-bottom: 15px;
+    display: inline-block;
+    border: 3px solid black;
+    transition: 0.15s;
+    box-shadow: 3px 3px 0 black;
+}
+
+.quest_form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: end;
+}
+
+.form_row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.add_new_category input,
+.add_new_category select,
+.quest_form input,
+.quest_form select {
+    padding: 8px;
+    border: 1px solid #ccc;
+}
+
+.add_btn {
+    background: #affab5;
+}
+
+.quests_grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.quest_card {
+    width: 250px;
+    background: #f1efef;
+    padding: 15px;
+    margin-bottom: 5px;
+    border: 3px solid black;
+    transition: 0.15s;
+    box-shadow: 3px 3px 0 black;
+}
+
+.quest_card select,
+.quest_card input{
+    margin-bottom: 15px;
+}
+
+.quest_buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.add_btn,
+.add_new_category button,
+.complete_btn,
+.delete_btn,
+.edit_btn{
+    padding: 8px 16px;
+    border: 3px solid black;
+    cursor: pointer;
+    transition: 0.15s;
+}
+
+.complete_btn{
+    background: #affab5;
+}
+
+.edit_btn {
+    background: #f3edc3;
+}
+
+.delete_btn {
+    background: #fcc6ce;
+}
+
+.add_new_quest button:hover,
+.add_new_category button:hover,
+.delete_btn:hover,
+.edit_btn:hover,
+.complete_btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 0 black;
+}

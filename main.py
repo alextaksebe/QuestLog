@@ -1,0 +1,241 @@
+from fastapi import FastAPI, Request, Form, Depends
+from fastapi.templating import Jinja2Templates
+from fastapi.responses import RedirectResponse
+from starlette.staticfiles import StaticFiles
+from database import SessionLocal
+from sqlalchemy.orm import Session
+from models import User, Quest, Category
+from passlib.hash import bcrypt
+
+templates = Jinja2Templates(directory="templates")
+
+app = FastAPI()
+
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+@app.get("/")
+def home(request:Request):
+    return templates.TemplateResponse(
+        request = request,
+        name = "index.html",
+    )
+
+@app.get("/dashboard/{user_id}")
+def dashboard_user(
+        request: Request,
+        user_id: int,
+        edit: int | None = None,
+        db: Session = Depends(get_db)
+):
+    user = db.query(User).filter(User.id == user_id).first()
+    quests = db.query(Quest).filter(Quest.user_id == user_id, Quest.is_done==False).all()
+    categories = db.query(Category).filter(Category.user_id == user_id).all()
+
+    active_quests = db.query(Quest).filter(Quest.user_id == user_id, Quest.is_done == False).count()
+    completed_quests = db.query(Quest).filter(Quest.user_id == user_id, Quest.is_done == True).count()
+
+    required_xp = user.level * 100
+
+    return templates.TemplateResponse(
+        request = request,
+        name = "tracker.html",
+        context={"request": request,
+                 "user_id": user_id,
+                 "username": user.username,
+                 "level": user.level,
+                 "xp": user.xp,
+                 "quests": quests,
+                 "categories": categories,
+                 "active_quests": active_quests,
+                 "completed_quests": completed_quests,
+                 "required_xp": required_xp,
+                 "editing_quest_id": edit,
+        },
+    )
+
+@app.post("/register")
+def register_user(
+        username: str = Form(...),
+        email: str = Form(...),
+        password: str = Form(...),
+        confirm_password: str = Form(...),
+        db: Session = Depends(get_db)
+):
+
+    if password != confirm_password:
+        return {"error": "Passwords do not match"}
+
+    password_hash = bcrypt.hash(password)
+
+    new_user = User(
+        username=username,
+        email=email,
+        password=password_hash
+    )
+
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+
+    return RedirectResponse(
+        url=f"/",
+        status_code=303)
+
+@app.post("/login")
+def login_user(
+        email: str = Form(...),
+        password: str = Form(...),
+        db: Session = Depends(get_db)
+):
+    user = db.query(User).filter(User.email == email).first()
+
+    is_correct = bcrypt.verify(password, user.password)
+
+    if not user:
+        return {"message": "User does not exist"}
+    if not is_correct:
+        return {"message": "Wrong email or password"}
+    else:
+        return RedirectResponse(
+            url=f"/dashboard/{user.id}",
+            status_code=303)
+
+@app.post("/add_quest")
+def add_quest(
+        title: str = Form(...),
+        description: str = Form(...),
+        difficulty: str = Form(...),
+        user_id: int = Form(...),
+        category_quest: int = Form(...),
+        db: Session = Depends(get_db)
+):
+    allowed_difficulties = ["easy", "medium", "hard"]
+    if difficulty not in allowed_difficulties:
+        return {"error": "Invalid difficulty"}
+
+    xp_map = {
+        "easy": 10,
+        "medium": 25,
+        "hard": 50
+    }
+
+    reward_xp = xp_map[difficulty]
+
+    new_quest = Quest(
+        title = title,
+        description = description,
+        difficulty = difficulty,
+        reward_xp = reward_xp,
+        user_id = user_id,
+        category_id = category_quest,
+    )
+
+    db.add(new_quest)
+    db.commit()
+    db.refresh(new_quest)
+
+    return RedirectResponse(
+        url=f"/dashboard/{user_id}",
+        status_code=303)
+
+@app.post("/add_new_category")
+def add_new_category(
+        category_name: str = Form(...),
+        user_id: int = Form(...),
+        db: Session = Depends(get_db)
+):
+    new_category = Category(
+        name = category_name,
+        user_id = user_id,
+    )
+
+    db.add(new_category)
+    db.commit()
+    db.refresh(new_category)
+
+    return RedirectResponse(
+        url=f"/dashboard/{user_id}",
+        status_code=303)
+
+@app.post("/quest_action")
+def quest_action(
+    quest_id: int = Form(...),
+    action: str = Form(...),
+    db: Session = Depends(get_db),
+):
+    quest = db.query(Quest).filter(Quest.id == quest_id).first()
+    user = db.query(User).filter(User.id == quest.user_id).first()
+
+    if action == "complete_quest":
+        quest.is_done = True
+        user.xp += quest.reward_xp
+
+        required_xp = user.level * 100
+
+        if user.xp >= required_xp:
+            user.level+=1
+            user.xp -= required_xp
+
+        db.commit()
+
+    if action == "edit_quest":
+        return RedirectResponse(
+            url=f"/dashboard/{user.id}?edit={quest.id}",
+            status_code=303
+        )
+
+    if action == "delete_quest":
+        db.delete(quest)
+        db.commit()
+
+    return RedirectResponse(
+        url=f"/dashboard/{user.id}",
+        status_code=303)
+
+@app.post("/save_quest")
+def edit_quest(
+    quest_id: int = Form(...),
+    action: str = Form(...),
+    db: Session = Depends(get_db),
+    title: str = Form(...),
+    description: str = Form(...),
+    difficulty: str = Form(...),
+    category_quest: int = Form(...),
+):
+    quest = db.query(Quest).filter(Quest.id == quest_id).first()
+    user = db.query(User).filter(User.id == quest.user_id).first()
+
+    allowed_difficulties = ["easy", "medium", "hard"]
+    if difficulty not in allowed_difficulties:
+        return {"error": "Invalid difficulty"}
+
+    xp_map = {
+        "easy": 10,
+        "medium": 25,
+        "hard": 50
+    }
+
+    reward_xp = xp_map[difficulty]
+
+    if action == "save_changes":
+
+        quest.title = title
+        quest.description = description
+        quest.difficulty = difficulty
+        quest.category_id = category_quest
+        quest.reward_xp = reward_xp
+        db.commit()
+
+    elif action == "exit":
+        pass
+
+    return RedirectResponse(
+        url=f"/dashboard/{user.id}",
+        status_code=303)

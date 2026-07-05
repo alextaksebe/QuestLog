@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="../static/tracker-style.css">
+</head>
+<body>
+    <h1>Howdy, {{username}}!</h1>
+
+    <div class="dashboard">
+
+        <div class="users_info">
+            <div class="your_stats">
+                <img class="smile" src="../static/img/flowey_sprite1.png">
+                <h3>Your stats</h3>
+                <p>Level: {{level}}</p>
+                <progress id="progress_xp" max="{{required_xp}}" value="{{xp}}"></progress>
+                <p>HP: {{xp}} / {{required_xp}}</p>
+            </div>
+
+            <div class="quick_stats">
+                <h3>Your progress</h3>
+                <p> Active quests: {{active_quests}}</p>
+                <p> Completed: {{completed_quests}} </p>
+            </div>
+
+            <div class="add_new_category">
+                <h3>Your categories</h3>
+                <select name="category_quest">
+                    {% for category in categories %}
+                    <option value="{{category.id}}">{{category.name}}</option>
+                    {% endfor %}
+                </select>
+
+                <form action="/add_new_category" method="post">
+                    <input name="category_name" placeholder="Enter new category">
+                    <input name="user_id" hidden="hidden" value="{{user_id}}">
+                    <button type="submit">Add</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="quest_list">
+            <h2>Your quest list</h2>
+            <div class="add_new_quest">
+                <h3>Add new quest</h3>
+                <form action="/add_quest" method="post" class="quest_form">
+                    <input name="title" placeholder="Quest title">
+                    <input name="description" placeholder="Description">
+                    <input name="user_id" hidden="hidden" value="{{user_id}}">
+
+                    <div class="form_row">
+                        <label for="category_quest">Category</label>
+                        <select name="category_quest">
+                            {% for category in categories %}
+                            <option value="{{category.id}}">{{category.name}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form_row">
+                        <label for="difficulty">Difficulty</label>
+                        <select name="difficulty" id="difficulty">
+                            <option value="easy">Easy</option>
+                            <option value="medium">Medium</option>
+                            <option value="hard">Hard</option>
+                        </select>
+                    </div>
+
+
+                    <button type="submit" class="add_btn">Add quest</button>
+                </form>
+            </div>
+
+            <div class="quests_grid">
+                {% for quest in quests %}
+                    {% if editing_quest_id == quest.id %}
+                        <div class="quest_card">
+                            <form action="/save_quest" method="post">
+                                <input value="{{quest.title}}" name="title" placeholder="Enter title quest">
+                                <input value="{{quest.description}}" name="description" placeholder="Enter description">
+                                <label for="category_quest">Category</label>
+                                <select name="category_quest">
+                                    {% for category in categories %}
+                                    <option value="{{category.id}}">{{category.name}}</option>
+                                    {% endfor %}
+                                </select>
+                                <label for="difficulty">Difficulty</label>
+                                <select name="difficulty">
+                                    <option value="easy">Easy</option>
+                                    <option value="medium">Medium</option>
+                                    <option value="hard">Hard</option>
+                                </select>
+                                <p>Reward: + {{quest.reward_xp}} XP</p>
+                                <input type="hidden" name="quest_id" value="{{quest.id}}">
+                                <div class="quest-edit-buttons">
+                                    <button name="action" value="save_changes" class="complete_btn">Save</button>
+                                    <button name="action" value="exit" class="delete_btn">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                    {% else %}
+                        <div class="quest_card">
+                            <form action="/quest_action" method="post">
+                                <h3>{{quest.title}}</h3>
+                                <p>{{quest.description}}</p>
+                                <p>Category: {{quest.category.name}}</p>
+                                <p>Difficulty: {{quest.difficulty}}</p>
+                                <p>Reward: +{{quest.reward_xp}} XP</p>
+                                <input type="hidden" name="quest_id" value="{{quest.id}}">
+                                <div class="quest_buttons">
+                                    <button name="action" value="complete_quest" class="complete_btn">Complete</button>
+                                    <button name="action" value="edit_quest" class="edit_btn">Edit</button>
+                                    <button name="action" value="delete_quest" class="delete_btn">Delete</button>
+                                </div>
+                            </form>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>
