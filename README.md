@@ -18,6 +18,7 @@
 - PostgreSQL
 - Jinja2
 - HTML/CSS
+- pytest
 
 ## Запуск
 

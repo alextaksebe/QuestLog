@@ -1,7 +1,10 @@
 from fastapi import FastAPI, Request, Form, Depends
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import RedirectResponse
+from httpx import request
+from starlette.responses import JSONResponse
 from starlette.staticfiles import StaticFiles
+from starlette.status import HTTP_400_BAD_REQUEST
 from database import SessionLocal
 from sqlalchemy.orm import Session
 from models import User, Quest, Category
@@ -20,14 +23,20 @@ def get_db():
     finally:
         db.close()
 
-@app.get("/")
+@app.get("/",
+         summary="Главная страница",
+         description="Выводит на экран главную страницу"
+         )
 def home(request:Request):
     return templates.TemplateResponse(
         request = request,
         name = "index.html",
     )
 
-@app.get("/dashboard/{user_id}")
+@app.get("/dashboard/{user_id}",
+         summary="Страница квестов для пользователя",
+         description="Собирает данные из бд по юзеру и выводит на страницу"
+         )
 def dashboard_user(
         request: Request,
         user_id: int,
@@ -60,7 +69,10 @@ def dashboard_user(
         },
     )
 
-@app.post("/register")
+@app.post("/register",
+          summary="Регистрация пользователя",
+          description="Создаёт нового пользователя"
+          )
 def register_user(
         username: str = Form(...),
         email: str = Form(...),
@@ -70,7 +82,10 @@ def register_user(
 ):
 
     if password != confirm_password:
-        return {"error": "Passwords do not match"}
+        return JSONResponse(
+            content={"message": "Passwords do not match"},
+            status_code=400
+        )
 
     password_hash = bcrypt.hash(password)
 
@@ -88,7 +103,10 @@ def register_user(
         url=f"/",
         status_code=303)
 
-@app.post("/login")
+@app.post("/login",
+          summary="Авторизация существующего пользователя",
+          description="Идентифицирует пользователя"
+          )
 def login_user(
         email: str = Form(...),
         password: str = Form(...),
@@ -99,15 +117,25 @@ def login_user(
     is_correct = bcrypt.verify(password, user.password)
 
     if not user:
-        return {"message": "User does not exist"}
-    if not is_correct:
-        return {"message": "Wrong email or password"}
-    else:
-        return RedirectResponse(
-            url=f"/dashboard/{user.id}",
-            status_code=303)
+        return JSONResponse(
+            content={"message": "Wrong email or password"},
+            status_code=401
+        )
 
-@app.post("/add_quest")
+    if not is_correct:
+        return JSONResponse(
+            content={"message": "Wrong email or password"},
+            status_code=401
+        )
+
+    return RedirectResponse(
+        url=f"/dashboard/{user.id}",
+        status_code=303)
+
+@app.post("/add_quest",
+          summary="Добавить квест",
+          description="Добавляет новый квест для текущего пользователя"
+          )
 def add_quest(
         title: str = Form(...),
         description: str = Form(...),
@@ -145,7 +173,10 @@ def add_quest(
         url=f"/dashboard/{user_id}",
         status_code=303)
 
-@app.post("/add_new_category")
+@app.post("/add_new_category",
+          summary="Добавить новую категорию",
+          description="Добавление новой категории для классификации квестов"
+          )
 def add_new_category(
         category_name: str = Form(...),
         user_id: int = Form(...),
@@ -164,7 +195,10 @@ def add_new_category(
         url=f"/dashboard/{user_id}",
         status_code=303)
 
-@app.post("/quest_action")
+@app.post("/quest_action",
+          summary="Действия с квестом",
+          description="Доступны операции \"завершить квест\", \"редактировать квест\", \"удалить квест\""
+          )
 def quest_action(
     quest_id: int = Form(...),
     action: str = Form(...),
