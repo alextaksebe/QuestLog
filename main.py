@@ -1,18 +1,27 @@
 from fastapi import FastAPI, Request, Form, Depends
 from fastapi.templating import Jinja2Templates
-from fastapi.responses import RedirectResponse
-from httpx import request
-from starlette.responses import JSONResponse
+from fastapi.responses import RedirectResponse, JSONResponse
 from starlette.staticfiles import StaticFiles
-from starlette.status import HTTP_400_BAD_REQUEST
+from starlette.middleware.sessions import SessionMiddleware
 from database import SessionLocal
 from sqlalchemy.orm import Session
 from models import User, Quest, Category
 from passlib.hash import bcrypt
+from dotenv import load_dotenv
+import os
 
 templates = Jinja2Templates(directory="templates")
 
 app = FastAPI()
+
+load_dotenv()
+
+SECRET_KEY = os.getenv("SECRET_KEY")
+
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=SECRET_KEY
+)
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
@@ -33,16 +42,17 @@ def home(request:Request):
         name = "index.html",
     )
 
-@app.get("/dashboard/{user_id}",
+@app.get("/dashboard/",
          summary="Страница квестов для пользователя",
          description="Собирает данные из бд по юзеру и выводит на страницу"
          )
 def dashboard_user(
         request: Request,
-        user_id: int,
         edit: int | None = None,
         db: Session = Depends(get_db)
 ):
+    user_id = request.session.get("user_id")
+
     user = db.query(User).filter(User.id == user_id).first()
     quests = db.query(Quest).filter(Quest.user_id == user_id, Quest.is_done==False).all()
     categories = db.query(Category).filter(Category.user_id == user_id).all()
@@ -108,13 +118,12 @@ def register_user(
           description="Идентифицирует пользователя"
           )
 def login_user(
+        request: Request,
         email: str = Form(...),
         password: str = Form(...),
         db: Session = Depends(get_db)
 ):
     user = db.query(User).filter(User.email == email).first()
-
-    is_correct = bcrypt.verify(password, user.password)
 
     if not user:
         return JSONResponse(
@@ -122,14 +131,18 @@ def login_user(
             status_code=401
         )
 
+    is_correct = bcrypt.verify(password, user.password)
+
     if not is_correct:
         return JSONResponse(
             content={"message": "Wrong email or password"},
             status_code=401
         )
 
+    request.session["user_id"] = user.id
+
     return RedirectResponse(
-        url=f"/dashboard/{user.id}",
+        url=f"/dashboard/",
         status_code=303)
 
 @app.post("/add_quest",
@@ -137,13 +150,15 @@ def login_user(
           description="Добавляет новый квест для текущего пользователя"
           )
 def add_quest(
+        request: Request,
         title: str = Form(...),
         description: str = Form(...),
         difficulty: str = Form(...),
-        user_id: int = Form(...),
-        category_quest: int = Form(...),
+        category_quest: int = Form(None),
         db: Session = Depends(get_db)
 ):
+    user_id = request.session.get("user_id")
+
     allowed_difficulties = ["easy", "medium", "hard"]
     if difficulty not in allowed_difficulties:
         return {"error": "Invalid difficulty"}
@@ -170,20 +185,21 @@ def add_quest(
     db.refresh(new_quest)
 
     return RedirectResponse(
-        url=f"/dashboard/{user_id}",
+        url=f"/dashboard/",
         status_code=303)
 
 @app.post("/category_actions",
           summary="Действия с категорией",
           description="Доступны операции \"добавить категорию\", \"удалить категорию\""
           )
-def add_new_category(
+def category_actions(
+        request: Request,
         category_name: str = Form(None),
-        category_quest: int = Form(...),
-        user_id: int = Form(...),
+        category_quest: int = Form(None),
         action: str = Form(...),
         db: Session = Depends(get_db)
 ):
+    user_id = request.session.get("user_id")
 
     category = db.query(Category).filter(Category.id == category_quest).first()
     quests = db.query(Quest).filter(Quest.category_id == category_quest).all()
@@ -206,7 +222,7 @@ def add_new_category(
         db.commit()
 
     return RedirectResponse(
-        url=f"/dashboard/{user_id}",
+        url=f"/dashboard/",
         status_code=303)
 
 @app.post("/quest_action",
@@ -235,7 +251,7 @@ def quest_action(
 
     if action == "edit_quest":
         return RedirectResponse(
-            url=f"/dashboard/{user.id}?edit={quest.id}",
+            url=f"/dashboard/?edit={quest.id}",
             status_code=303
         )
 
@@ -244,10 +260,13 @@ def quest_action(
         db.commit()
 
     return RedirectResponse(
-        url=f"/dashboard/{user.id}",
+        url=f"/dashboard/",
         status_code=303)
 
-@app.post("/save_quest")
+@app.post("/save_quest",
+          summary="Действия на форме редактирования квеста",
+          description="Доступны операции \"сохранить изменения\", \"отмена\""
+)
 def edit_quest(
     quest_id: int = Form(...),
     action: str = Form(...),
@@ -258,7 +277,6 @@ def edit_quest(
     category_quest: int = Form(...),
 ):
     quest = db.query(Quest).filter(Quest.id == quest_id).first()
-    user = db.query(User).filter(User.id == quest.user_id).first()
 
     allowed_difficulties = ["easy", "medium", "hard"]
     if difficulty not in allowed_difficulties:
@@ -285,5 +303,18 @@ def edit_quest(
         pass
 
     return RedirectResponse(
-        url=f"/dashboard/{user.id}",
+        url=f"/dashboard/",
         status_code=303)
+
+@app.post("/logout",
+          summary="Выход",
+          description="Завершение текущей сессии"
+)
+def logout(request: Request):
+
+    request.session.clear()
+
+    return RedirectResponse(
+        url="/",
+        status_code=303
+    )

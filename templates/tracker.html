@@ -38,7 +38,6 @@
 
                     <div class="new_category">
                         <input name="category_name" placeholder="New category">
-                        <input name="user_id" hidden="hidden" value="{{user_id}}">
                         <button name="action" value="add_category">Add</button>
                     </div>
                 </form>
@@ -53,7 +52,6 @@
                 <form action="/add_quest" method="post" class="quest_form">
                     <input name="title" placeholder="Quest title">
                     <input name="description" placeholder="Description">
-                    <input name="user_id" hidden="hidden" value="{{user_id}}">
 
                     <div class="form_row">
                         <label for="category_quest">Category</label>
@@ -127,5 +125,10 @@
 
         </div>
     </div>
+
+    <form action="/logout" method="post" class="logout">
+        <button name="logout">Logout</button>
+    </form>
+
 </body>
 </html>

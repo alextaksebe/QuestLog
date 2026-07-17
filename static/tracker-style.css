@@ -162,6 +162,7 @@ progress::-webkit-progress-value {
     flex-wrap: wrap;
 }
 
+.logout button,
 .add_btn,
 .add_new_category button,
 .complete_btn,
@@ -185,6 +186,13 @@ progress::-webkit-progress-value {
     background: #fcc6ce;
 }
 
+.logout button{
+    background: cornflowerblue;
+    margin: 5px;
+    font-size: larger;
+}
+
+.logout button:hover,
 .add_new_quest button:hover,
 .add_new_category button:hover,
 .delete_btn:hover,
