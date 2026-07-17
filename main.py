@@ -173,23 +173,37 @@ def add_quest(
         url=f"/dashboard/{user_id}",
         status_code=303)
 
-@app.post("/add_new_category",
-          summary="Добавить новую категорию",
-          description="Добавление новой категории для классификации квестов"
+@app.post("/category_actions",
+          summary="Действия с категорией",
+          description="Доступны операции \"добавить категорию\", \"удалить категорию\""
           )
 def add_new_category(
-        category_name: str = Form(...),
+        category_name: str = Form(None),
+        category_quest: int = Form(...),
         user_id: int = Form(...),
+        action: str = Form(...),
         db: Session = Depends(get_db)
 ):
-    new_category = Category(
-        name = category_name,
-        user_id = user_id,
-    )
 
-    db.add(new_category)
-    db.commit()
-    db.refresh(new_category)
+    category = db.query(Category).filter(Category.id == category_quest).first()
+    quests = db.query(Quest).filter(Quest.category_id == category_quest).all()
+
+    if action == "add_category":
+        new_category = Category(
+            name = category_name,
+            user_id = user_id,
+        )
+
+        db.add(new_category)
+        db.commit()
+        db.refresh(new_category)
+
+    if action == "delete_category":
+        for quest in quests:
+            quest.category_id = None
+
+        db.delete(category)
+        db.commit()
 
     return RedirectResponse(
         url=f"/dashboard/{user_id}",

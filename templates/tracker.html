@@ -25,17 +25,24 @@
 
             <div class="add_new_category">
                 <h3>Your categories</h3>
-                <select name="category_quest">
-                    {% for category in categories %}
-                    <option value="{{category.id}}">{{category.name}}</option>
-                    {% endfor %}
-                </select>
 
-                <form action="/add_new_category" method="post">
-                    <input name="category_name" placeholder="Enter new category">
-                    <input name="user_id" hidden="hidden" value="{{user_id}}">
-                    <button type="submit">Add</button>
+                <form action="/category_actions" method="post">
+                    <div class="categories_list">
+                        <select name="category_quest">
+                            {% for category in categories %}
+                            <option value="{{category.id}}">{{category.name}}</option>
+                            {% endfor %}
+                        </select>
+                        <button name="action" value="delete_category">Del</button>
+                    </div>
+
+                    <div class="new_category">
+                        <input name="category_name" placeholder="New category">
+                        <input name="user_id" hidden="hidden" value="{{user_id}}">
+                        <button name="action" value="add_category">Add</button>
+                    </div>
                 </form>
+
             </div>
         </div>
 

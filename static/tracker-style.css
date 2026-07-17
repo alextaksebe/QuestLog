@@ -73,10 +73,27 @@ progress::-webkit-progress-value {
 .add_new_category input,
 .add_new_category select{
     margin-bottom: 7px;
+    margin-right: 5px;
 }
 
 .add_new_category button{
-    background: #ffb77e;
+    background: #aef8b5;
+    margin-bottom: 5px;
+}
+
+.new_category,
+.categories_list{
+    display: flex;
+}
+
+
+.new_category input{
+    width: 142px;
+    margin-right: 5px;
+}
+
+.categories_list button{
+    background: #fac4cd;
 }
 
 .quest_list {
