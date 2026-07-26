@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from models import User, Quest, Category
 from passlib.hash import bcrypt
 from dotenv import load_dotenv
+from schemas import UserCreate, UserLogin, AddQuest, EditQuest
 import os
 
 templates = Jinja2Templates(directory="templates")
@@ -84,24 +85,21 @@ def dashboard_user(
           description="Создаёт нового пользователя"
           )
 def register_user(
-        username: str = Form(...),
-        email: str = Form(...),
-        password: str = Form(...),
-        confirm_password: str = Form(...),
+        user : UserCreate = Depends(UserCreate.as_form),
         db: Session = Depends(get_db)
 ):
 
-    if password != confirm_password:
+    if user.password != user.confirm_password:
         return JSONResponse(
             content={"message": "Passwords do not match"},
             status_code=400
         )
 
-    password_hash = bcrypt.hash(password)
+    password_hash = bcrypt.hash(user.password)
 
     new_user = User(
-        username=username,
-        email=email,
+        username=user.username,
+        email=user.email,
         password=password_hash
     )
 
@@ -119,19 +117,18 @@ def register_user(
           )
 def login_user(
         request: Request,
-        email: str = Form(...),
-        password: str = Form(...),
+        user : UserLogin = Depends(UserLogin.as_form),
         db: Session = Depends(get_db)
 ):
-    user = db.query(User).filter(User.email == email).first()
+    user_exist = db.query(User).filter(User.email == user.email).first()
 
-    if not user:
+    if not user_exist:
         return JSONResponse(
             content={"message": "Wrong email or password"},
             status_code=401
         )
 
-    is_correct = bcrypt.verify(password, user.password)
+    is_correct = bcrypt.verify(user.password, user_exist.password)
 
     if not is_correct:
         return JSONResponse(
@@ -139,7 +136,7 @@ def login_user(
             status_code=401
         )
 
-    request.session["user_id"] = user.id
+    request.session["user_id"] = user_exist.id
 
     return RedirectResponse(
         url=f"/dashboard/",
@@ -151,17 +148,10 @@ def login_user(
           )
 def add_quest(
         request: Request,
-        title: str = Form(...),
-        description: str = Form(...),
-        difficulty: str = Form(...),
-        category_quest: int = Form(None),
+        quest: AddQuest = Depends(AddQuest.as_form),
         db: Session = Depends(get_db)
 ):
     user_id = request.session.get("user_id")
-
-    allowed_difficulties = ["easy", "medium", "hard"]
-    if difficulty not in allowed_difficulties:
-        return {"error": "Invalid difficulty"}
 
     xp_map = {
         "easy": 10,
@@ -169,15 +159,15 @@ def add_quest(
         "hard": 50
     }
 
-    reward_xp = xp_map[difficulty]
+    reward_xp = xp_map[quest.difficulty]
 
     new_quest = Quest(
-        title = title,
-        description = description,
-        difficulty = difficulty,
+        title = quest.title,
+        description = quest.description,
+        difficulty = quest.difficulty,
         reward_xp = reward_xp,
         user_id = user_id,
-        category_id = category_quest,
+        category_id = quest.category_quest,
     )
 
     db.add(new_quest)
@@ -270,16 +260,14 @@ def quest_action(
 def edit_quest(
     quest_id: int = Form(...),
     action: str = Form(...),
+    editQuest: EditQuest = Depends(EditQuest.as_form),
     db: Session = Depends(get_db),
-    title: str = Form(...),
-    description: str = Form(...),
-    difficulty: str = Form(...),
-    category_quest: int = Form(...),
+
 ):
     quest = db.query(Quest).filter(Quest.id == quest_id).first()
 
     allowed_difficulties = ["easy", "medium", "hard"]
-    if difficulty not in allowed_difficulties:
+    if editQuest.difficulty not in allowed_difficulties:
         return {"error": "Invalid difficulty"}
 
     xp_map = {
@@ -288,14 +276,14 @@ def edit_quest(
         "hard": 50
     }
 
-    reward_xp = xp_map[difficulty]
+    reward_xp = xp_map[editQuest.difficulty]
 
     if action == "save_changes":
 
-        quest.title = title
-        quest.description = description
-        quest.difficulty = difficulty
-        quest.category_id = category_quest
+        quest.title = editQuest.title
+        quest.description = editQuest.description
+        quest.difficulty = editQuest.difficulty
+        quest.category_id = editQuest.category_quest
         quest.reward_xp = reward_xp
         db.commit()
 
