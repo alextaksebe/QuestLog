@@ -29,5 +29,5 @@
 1. Создать .env 
 2. Скачать зависимости из requirements.txt
 3. Создать PostgreSQL бд
-4. В терминале uvicorn main:app --reload
+4. Запустить desktop.py (python desktop.py)
 
