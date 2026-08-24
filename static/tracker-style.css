@@ -20,6 +20,7 @@ textarea {
     border: 3px solid rgba(0, 0, 0, 0.84);
     margin: 3px;
     padding: 5px;
+    min-width: 0;
 }
 
 .users_info{
@@ -107,33 +108,34 @@ progress::-webkit-progress-value {
 
 .quest_list {
     flex: 1;
+    min-width: 0;
 }
 
 /*scroll-bar lvls categories*/
-
-.categories-section{
-    margin-bottom: 10px;
-}
 
 .categories-wrapper {
     display: flex;
     align-items: center;
     width: 100%;
+    max-width: 100%;
     overflow: hidden;
+    margin-bottom: 10px;
 }
 
 .category-list {
     display: flex;
     gap: 10px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scroll-behavior: smooth;
-    flex: 1;
+
+    flex: 1 1 0;
     min-width: 0;
+
+    overflow: hidden;
 }
 
 .category-card {
     flex: 0 0 220px;
+
+    box-sizing: border-box;
 
     background: #f7f7f7;
     padding: 10px;
@@ -142,11 +144,13 @@ progress::-webkit-progress-value {
     box-shadow: 3px 3px 0 black;
 }
 
-.category-scroll {
-    flex: 0 0 45px;
-    height: 45px;
+.category-arrow {
+    flex: 0 0 40px;
 
-    margin-left: 10px;
+    width: 40px;
+    height: 40px;
+
+    margin: 0 5px;
 
     background: #f7f7f7;
     border: 3px solid black;
@@ -154,12 +158,11 @@ progress::-webkit-progress-value {
 
     cursor: pointer;
 }
-
 /*-----------------------------------------------------*/
 
 .add_new_quest {
     background: #f7f7f7;
-    padding: 20px;
+    padding: 10px;
     margin-bottom: 15px;
     display: inline-block;
     border: 3px solid black;

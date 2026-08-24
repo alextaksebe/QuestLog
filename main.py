@@ -71,8 +71,6 @@ def dashboard_user(
     active_quests = db.query(Quest).filter(Quest.user_id == user_id, Quest.is_done == False).count()
     completed_quests = db.query(Quest).filter(Quest.user_id == user_id, Quest.is_done == True).count()
 
-    required_xp = user.level * 100
-
     return templates.TemplateResponse(
         request = request,
         name = "tracker.html",
@@ -80,12 +78,12 @@ def dashboard_user(
                  "user_id": user_id,
                  "username": user.username,
                  "level": user.level,
-                 "xp": user.xp,
+                 "user_xp": user.xp,
                  "quests": quests,
                  "categories": categories,
                  "active_quests": active_quests,
                  "completed_quests": completed_quests,
-                 "required_xp": required_xp,
+                 "user_required_xp": user.required_xp,
                  "editing_quest_id": edit,
         },
     )
@@ -236,10 +234,12 @@ def quest_action(
 ):
     quest = db.query(Quest).filter(Quest.id == quest_id).first()
     user = db.query(User).filter(User.id == quest.user_id).first()
+    category = db.query(Category).filter(Category.id == quest.category_id).first()
 
     if action == "complete_quest":
         quest.is_done = True
         user.xp += quest.reward_xp
+        category.xp += quest.reward_xp
 
         required_xp = user.level * 100
 
@@ -247,7 +247,12 @@ def quest_action(
             user.level+=1
             user.xp -= required_xp
 
+        if category.xp >= category.required_xp:
+            category.level+=1
+            category.xp -= category.required_xp
+
         db.commit()
+
 
     if action == "edit_quest":
         return RedirectResponse(

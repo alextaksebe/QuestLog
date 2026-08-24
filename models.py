@@ -10,6 +10,7 @@ class User(Base):
     password = Column(String, nullable=False)
     level = Column(Integer, default=1)
     xp = Column(Integer, default=0)
+    required_xp = Column(Integer, default=100)
     created_at = Column(TIMESTAMP, server_default=func.now())
 
 
@@ -33,5 +34,6 @@ class Category(Base):
     name = Column(String, nullable=False)
     level = Column(Integer, default=1)
     xp = Column(Integer, default=0)
+    required_xp = Column(Integer, default=100)
     user_id = Column(Integer, ForeignKey("users.id"))
     user = relationship("User")

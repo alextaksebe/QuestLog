@@ -5,28 +5,7 @@
 </head>
 <body>
 
-    <script>
-        const list = document.getElementById("category-list");
-        const button = document.querySelector(".category-scroll");
-
-        function updateScrollButton() {
-            button.style.display =
-                list.scrollWidth > list.clientWidth
-                    ? "block"
-                    : "none";
-        }
-
-        function scrollCategories() {
-            list.scrollBy({
-                left: 240,
-                behavior: "smooth"
-            });
-        }
-
-        updateScrollButton();
-    </script>
-
-    <h1>Howdy, {{username}}!</h1>
+    <h1>Howdy,{{username}}!</h1>
 
     <div class="dashboard">
 
@@ -35,8 +14,8 @@
                 <img class="smile" src="../static/img/flowey_sprite1.png">
                 <h3>Your stats</h3>
                 <p>Level: {{level}}</p>
-                <progress id="progress_xp" max="{{required_xp}}" value="{{xp}}"></progress>
-                <p>HP: {{xp}} / {{required_xp}}</p>
+                <progress id="progress_xp" max="{{user_required_xp}}" value="{{user_xp}}"></progress>
+                <p>HP: {{user_xp}} / {{user_required_xp}}</p>
             </div>
 
             <div class="quick_stats">
@@ -70,34 +49,21 @@
         <div class="quest_list">
             <h2>Your quest list</h2>
 
-<!--            <div class="category-stats">-->
-<!--                {% for category in categories %}-->
-<!--                    <p value="{{category.id}}">{{category.name}}: Level {{level}}</p>-->
-<!--                    <progress id="progress_xp_category" max="{{required_xp}}" value="{{category.xp}}"></progress>-->
-<!--                    <p value="{{category.id}}">{{category.xp}} / оставшееся xp </p>-->
-<!--                {% endfor %}-->
-<!--            </div>-->
-
-            <div class="categories-section">
-                <div class="categories-wrapper">
-                    <div class="category-list" id="category-list">
-                        {% for category in categories %}
-                            <div class="category-card">
-                                <div class="category-header">
-                                    <span>{{ category.name }}</span>
-                                    <span>LV {{ category.level }}</span>
-                                </div>
-                                <progress max="{{ required_xp }}" value="{{ category.xp }}"></progress>
-                                <div class="category-xp">
-                                    {{ category.xp }} / {{ required_xp }} XP
-                                </div>
+            <div class="categories-wrapper">
+                <button class="category-arrow" onclick="scrollCategories(-1)"> ← </button>
+                <div class="category-list" id="category-list">
+                    {% for category in categories %}
+                        <div class="category-card">
+                            <div class="category-header">
+                                <span>{{ category.name }}</span>
+                                <span>LV {{ category.level }}</span>
                             </div>
-                        {% endfor %}
-                    </div>
-                    <button class="category-scroll" onclick="scrollCategories()">
-                        →
-                    </button>
+                            <progress max="{{ category.required_xp }}" value="{{ category.xp }}"></progress>
+                            <div>{{ category.xp }} / {{ category.required_xp }} XP</div>
+                        </div>
+                    {% endfor %}
                 </div>
+                <button class="category-arrow" onclick="scrollCategories(1)"> → </button>
             </div>
 
             <div class="add_new_quest">
@@ -123,7 +89,6 @@
                             <option value="hard">Hard</option>
                         </select>
                     </div>
-
 
                     <button type="submit" class="add_btn">Add quest</button>
                 </form>
@@ -182,6 +147,8 @@
     <form action="/logout" method="post" class="logout">
         <button name="logout">Logout</button>
     </form>
+
+    <script src="../static/js-scripts/scroll-bar-categories.js"></script>
 
 </body>
 </html>
