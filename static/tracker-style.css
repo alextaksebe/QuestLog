@@ -12,14 +12,14 @@ button,
 select,
 textarea {
     font-family: 'determination', normal;
-    font-size: 18px;
+    font-size: 20px;
 }
 
 .dashboard{
     display: flex;
     border: 3px solid rgba(0, 0, 0, 0.84);
-    margin: 5px;
-    padding: 10px;
+    margin: 3px;
+    padding: 5px;
 }
 
 .users_info{
@@ -37,6 +37,15 @@ img{
 progress {
     width: 200px;
     height: 30px;
+    border: 3px solid black;
+    background: white;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+#progress_xp_category {
+    width: 200px;
+    height: 20px;
     border: 3px solid black;
     background: white;
     appearance: none;
@@ -99,6 +108,54 @@ progress::-webkit-progress-value {
 .quest_list {
     flex: 1;
 }
+
+/*scroll-bar lvls categories*/
+
+.categories-section{
+    margin-bottom: 10px;
+}
+
+.categories-wrapper {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    overflow: hidden;
+}
+
+.category-list {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-behavior: smooth;
+    flex: 1;
+    min-width: 0;
+}
+
+.category-card {
+    flex: 0 0 220px;
+
+    background: #f7f7f7;
+    padding: 10px;
+
+    border: 3px solid black;
+    box-shadow: 3px 3px 0 black;
+}
+
+.category-scroll {
+    flex: 0 0 45px;
+    height: 45px;
+
+    margin-left: 10px;
+
+    background: #f7f7f7;
+    border: 3px solid black;
+    box-shadow: 3px 3px 0 black;
+
+    cursor: pointer;
+}
+
+/*-----------------------------------------------------*/
 
 .add_new_quest {
     background: #f7f7f7;

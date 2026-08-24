@@ -11,24 +11,20 @@
         <h1>Tracker of quests</h1>
     </div>
 
-    <div class="login-block">
-        <h3>Log in</h3>
-        <form action="/login" method="post">
-            <input type="text" placeholder="Email" name="email">
-            <input type="password" placeholder="Password" name="password">
-            <button type="submit">Log in</button>
-        </form>
-    </div>
-
-    <div class="register-block">
-        <h3>If you are not registered yet</h3>
-        <form action="/register" method="post">
-            <input type="text" placeholder="Username" name="username">
-            <input type="email" placeholder="Email" name="email">
-            <input type="password" placeholder="Password" name="password">
-            <input type="password" placeholder="Repeat password" name="confirm_password">
-            <button type="submit">Register</button>
-        </form>
+    <div class="main-block">
+        <div class="login-block">
+            <h3>LOG IN</h3>
+            <form action="/login" method="post">
+                <input type="text" placeholder="Email" name="email">
+                <input type="password" placeholder="Password" name="password">
+                <button type="submit">Log in</button>
+            </form>
+        </div>
+        <div class="register-block">
+            <form action="/registration" method="get">
+                <button type="submit">Register</button>
+            </form>
+        </div>
     </div>
 
 </body>

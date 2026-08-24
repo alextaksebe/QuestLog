@@ -43,6 +43,16 @@ def home(request:Request):
         name = "index.html",
     )
 
+@app.get("/registration",
+         summary="Страница регистрации",
+         description="По кнопке \"регистрация\" пользователь попадет сюда"
+         )
+def registration(request:Request):
+    return templates.TemplateResponse(
+        request = request,
+        name = "register.html"
+    )
+
 @app.get("/dashboard/",
          summary="Страница квестов для пользователя",
          description="Собирает данные из бд по юзеру и выводит на страницу"

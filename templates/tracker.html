@@ -4,6 +4,28 @@
     <link rel="stylesheet" href="../static/tracker-style.css">
 </head>
 <body>
+
+    <script>
+        const list = document.getElementById("category-list");
+        const button = document.querySelector(".category-scroll");
+
+        function updateScrollButton() {
+            button.style.display =
+                list.scrollWidth > list.clientWidth
+                    ? "block"
+                    : "none";
+        }
+
+        function scrollCategories() {
+            list.scrollBy({
+                left: 240,
+                behavior: "smooth"
+            });
+        }
+
+        updateScrollButton();
+    </script>
+
     <h1>Howdy, {{username}}!</h1>
 
     <div class="dashboard">
@@ -47,6 +69,37 @@
 
         <div class="quest_list">
             <h2>Your quest list</h2>
+
+<!--            <div class="category-stats">-->
+<!--                {% for category in categories %}-->
+<!--                    <p value="{{category.id}}">{{category.name}}: Level {{level}}</p>-->
+<!--                    <progress id="progress_xp_category" max="{{required_xp}}" value="{{category.xp}}"></progress>-->
+<!--                    <p value="{{category.id}}">{{category.xp}} / оставшееся xp </p>-->
+<!--                {% endfor %}-->
+<!--            </div>-->
+
+            <div class="categories-section">
+                <div class="categories-wrapper">
+                    <div class="category-list" id="category-list">
+                        {% for category in categories %}
+                            <div class="category-card">
+                                <div class="category-header">
+                                    <span>{{ category.name }}</span>
+                                    <span>LV {{ category.level }}</span>
+                                </div>
+                                <progress max="{{ required_xp }}" value="{{ category.xp }}"></progress>
+                                <div class="category-xp">
+                                    {{ category.xp }} / {{ required_xp }} XP
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <button class="category-scroll" onclick="scrollCategories()">
+                        →
+                    </button>
+                </div>
+            </div>
+
             <div class="add_new_quest">
                 <h3>Add new quest</h3>
                 <form action="/add_quest" method="post" class="quest_form">

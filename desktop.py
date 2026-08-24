@@ -35,8 +35,8 @@ wait_for_server()
 webview.create_window(
     "QuestLog",
     "http://127.0.0.1:8000",
-    width=1200,
-    height=800
+    width=400,
+    height=600
 )
 
 webview.start()
