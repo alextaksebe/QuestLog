@@ -223,7 +223,7 @@ def category_actions(
         url=f"/dashboard/",
         status_code=303)
 
-@app.post("/quest_action",
+@app.post("/quest_actions",
           summary="Действия с квестом",
           description="Доступны операции \"завершить квест\", \"редактировать квест\", \"удалить квест\""
           )
@@ -241,15 +241,17 @@ def quest_action(
         user.xp += quest.reward_xp
         category.xp += quest.reward_xp
 
-        required_xp = user.level * 100
+        user.required_xp = user.level * 100
 
-        if user.xp >= required_xp:
+        if user.xp >= user.required_xp:
             user.level+=1
-            user.xp -= required_xp
+            user.xp -= user.required_xp
 
         if category.xp >= category.required_xp:
             category.level+=1
             category.xp -= category.required_xp
+
+        category.required_xp = category.level * 100
 
         db.commit()
 
